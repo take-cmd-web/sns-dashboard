@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SNS Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #07090d;
+      --surface: #0d1117;
+      --border: rgba(255,255,255,0.06);
+      --text: #dde3ea;
+      --muted: #4a5260;
+      --note-c: #41c464;
+      --x-c: #e8ecf0;
+      --yt-c: #ff4040;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      gap: 52px;
+    }
+
+    header { text-align: center; }
+
+    .eyebrow {
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    h1 .sub {
+      display: block;
+      font-size: 0.42em;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      width: 100%;
+      max-width: 880px;
+    }
+
+    .card {
+      display: block;
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 32px 52px;
+      position: relative;
+      overflow: hidden;
+      transition:
+        transform 0.3s cubic-bezier(.22,.68,0,1.2),
+        border-color 0.25s,
+        box-shadow 0.3s;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.3s;
+      background: radial-gradient(ellipse at 20% 20%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%);
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 40px -8px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+    .card:hover::after { opacity: 1; }
+
+    .card-note { --accent: var(--note-c); }
+    .card-x    { --accent: var(--x-c);   }
+    .card-yt   { --accent: var(--yt-c);  }
+
+    .icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--accent) 11%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      color: var(--accent);
+      position: relative;
+      z-index: 1;
+    }
+    .icon svg { width: 22px; height: 22px; }
+
+    .card-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.65;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-arrow {
+      position: absolute;
+      bottom: 26px;
+      right: 28px;
+      color: var(--muted);
+      transition: color 0.2s, transform 0.25s cubic-bezier(.22,.68,0,1.2);
+      z-index: 1;
+    }
+    .card:hover .card-arrow {
+      color: var(--accent);
+      transform: translate(4px, -4px);
+    }
+    .card-arrow svg {
+      width: 17px; height: 17px;
+      stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    footer {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.07em;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    header              { animation: fadeUp 0.55s ease both; }
+    .card:nth-child(1)  { animation: fadeUp 0.55s 0.12s ease both; }
+    .card:nth-child(2)  { animation: fadeUp 0.55s 0.22s ease both; }
+    .card:nth-child(3)  { animation: fadeUp 0.55s 0.32s ease both; }
+    footer              { animation: fadeUp 0.55s 0.45s ease both; }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+
+    <header>
+      <p class="eyebrow">Analytics Hub</p>
+      <h1>
+        SNS Dashboard
+        <span class="sub">パフォーマンスを一覧で確認する</span>
+      </h1>
+    </header>
+
+    <div class="cards">
+
+      <!-- note -->
+      <a class="card card-note" href="https://note-tracker.pages.dev/" target="_blank" rel="noopener">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-4 4h8a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2zm0 4h5a1 1 0 0 1 0 2H8a1 1 0 0 1 0-2z"/>
+          </svg>
+        </div>
+        <div class="card-label">Note</div>
+        <div class="card-desc">フォロワー数・スキ数など<br>noteのパフォーマンスを追跡</div>
+        <div class="card-arrow">
+          <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </div>
+      </a>
+
+      <!-- X -->
+      <a class="card card-x" href="https://x-follower.pages.dev/" target="_blank" rel="noopener">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L2.25 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/>
+          </svg>
+        </div>
+        <div class="card-label">X (Twitter)</div>
+        <div class="card-desc">フォロワー推移・エンゲージメント<br>Xのアナリティクスを確認</div>
+        <div class="card-arrow">
+          <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </div>
+      </a>
+
+      <!-- YouTube -->
+      <a class="card card-yt" href="https://youtube-analytics-tracker.pages.dev/" target="_blank" rel="noopener">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+        </div>
+        <div class="card-label">YouTube</div>
+        <div class="card-desc">登録者数・再生回数・収益<br>YouTubeチャンネルの分析</div>
+        <div class="card-arrow">
+          <svg viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </div>
+      </a>
+
+    </div>
+
+    <footer>© 2026 take-cmd-web · SNS Analytics Dashboard</footer>
+
+  </div>
+</body>
+</html>
